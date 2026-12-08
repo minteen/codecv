@@ -76,7 +76,7 @@ const driverObj = driver({
       element: '.follow-roll',
       popover: {
         title: '跟随滚动',
-        description: '同时要滚动左右两个容器太麻烦了？把这个打开吧！'
+        description: '开启后，滚动编辑器时，预览会跟随滚动。'
       }
     },
     {

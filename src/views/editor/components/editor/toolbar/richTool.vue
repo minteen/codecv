@@ -59,6 +59,9 @@ useToolBarConfig(emit)
 .editor-toolbar {
   width: 100%;
   height: 40px;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
   border-top-left-radius: 10px;
   border-top-right-radius: 10px;
   padding: 10px 0;

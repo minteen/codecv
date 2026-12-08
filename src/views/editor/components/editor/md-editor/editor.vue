@@ -10,7 +10,6 @@ import { useThemeConfig } from '@/common/global'
 import MarkdownToolbar from '../toolbar/mdTool.vue'
 import './md-editor.scss'
 
-defineProps<{ left: number }>()
 const { isDark } = useThemeConfig()
 const { resumeType } = useResumeType()
 const editorStore = useEditorStore()
@@ -36,12 +35,11 @@ function insertLineBreak() {
   <codemirror
     :model-value="editorStore.MDContent"
     :style="{
-      height: 'calc(100vh - 40px)',
+      height: 'calc(100% - 40px)',
       borderLeft: isDark ? 'none' : '1px solid #ddd',
       borderBottomLeftRadius: '10px',
       borderBottomRightRadius: '10px',
-      minWidth: '550px',
-      width: `${left}px`,
+      width: '100%',
       background: '#fff'
     }"
     :autofocus="true"

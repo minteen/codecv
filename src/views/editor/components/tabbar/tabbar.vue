@@ -186,12 +186,13 @@ const { isDark } = useThemeConfig()
     height: 25px;
   }
   .slider {
-    width: 190mm;
+    width: min(190mm, calc(100% - 40px));
     user-select: none;
     margin: 0 auto;
   }
   .operator-level2 {
     display: flex;
+    flex-wrap: wrap;
     margin-top: 25px;
     justify-content: center;
     align-items: flex-end;

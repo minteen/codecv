@@ -10,6 +10,11 @@ import 'element-plus/es/components/message-box/style/css'
 import useEditorStore from '@/store/modules/editor'
 import { startGuide } from './components/guide/guide'
 import type { PdfPageSize } from '@/common/pdf'
+import { getLocalStorage, setLocalStorage } from '@/common/localstorage'
+
+const layoutKey = 'resume-editor-layout'
+const stacked = ref(getLocalStorage(layoutKey) === 'stacked')
+watch(stacked, value => setLocalStorage(layoutKey, value ? 'stacked' : 'side-by-side', null))
 
 const { resumeType } = useResumeType()
 const { downloadDynamic, downloadNative, downloadMD } = useDownLoad(resumeType)
@@ -73,26 +78,28 @@ watch(() => route.fullPath, loadDraft, { immediate: true, flush: 'sync' })
 </script>
 
 <template>
-  <Header
-    v-if="ready"
-    @download-dynamic="(filename: string, size: PdfPageSize) => downloadDynamic(true, filename, size)"
-    @download-picture="(filename: string) => downloadDynamic(false, filename)"
-    @download-native="downloadNative"
-    @download-md="downloadMD"
-    @import-md="importMD"
-  />
-  <div v-if="ready" id="editor">
-    <Editor />
-    <markdown-render class="markdown-render" @upload-avatar="setAvatar" />
-    <el-tooltip content="导出PDF文件" v-if="showExport">
-      <i
-        data-aos="fade-in"
-        data-aos-duration="800"
-        data-aos-offset="50"
-        class="iconfont icon-export hover pointer standby-export"
-        @click="downloadDynamic(true)"
-      ></i>
-    </el-tooltip>
+  <div v-if="ready" class="editor-workspace">
+    <Header
+      v-model:stacked="stacked"
+      @download-dynamic="(filename: string, size: PdfPageSize) => downloadDynamic(true, filename, size)"
+      @download-picture="(filename: string) => downloadDynamic(false, filename)"
+      @download-native="downloadNative"
+      @download-md="downloadMD"
+      @import-md="importMD"
+    />
+    <div id="editor" :class="{ stacked }">
+      <Editor :stacked="stacked" />
+      <markdown-render class="markdown-render" @upload-avatar="setAvatar" />
+      <el-tooltip content="导出PDF文件" v-if="showExport">
+        <i
+          data-aos="fade-in"
+          data-aos-duration="800"
+          data-aos-offset="50"
+          class="iconfont icon-export hover pointer standby-export"
+          @click="downloadDynamic(true)"
+        ></i>
+      </el-tooltip>
+    </div>
   </div>
   <div v-else-if="loadError" class="draft-load-state" role="alert">
     <p>
@@ -126,11 +133,19 @@ watch(() => route.fullPath, loadDraft, { immediate: true, flush: 'sync' })
   }
 }
 #editor {
+  flex: 1;
   display: flex;
+  gap: 10px;
+  min-height: 0;
+  margin: 0 10px 10px;
   position: relative;
+  &.stacked {
+    flex-direction: column;
+  }
   .markdown-render {
     flex: 1;
-    margin: 0 10px;
+    min-width: 0;
+    min-height: 0;
     border-radius: 10px;
   }
   .standby-export {
@@ -153,5 +168,11 @@ watch(() => route.fullPath, loadDraft, { immediate: true, flush: 'sync' })
       background: #f8f8f8;
     }
   }
+}
+.editor-workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
 }
 </style>

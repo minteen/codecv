@@ -1,5 +1,5 @@
 import useEditorStore from '@/store/modules/editor'
-import { Ref, computed, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import { Ref, computed, nextTick, ref, watchEffect } from 'vue'
 import { linkFlag, selectIcon } from './toolbar/hook'
 import { clickedTarget } from '../../hook'
 import { setClickedLinkText, setClickedLinkURL } from './toolbar/components/linkInput/hook'
@@ -14,36 +14,28 @@ export function reactiveWritable() {
   }
 }
 
-// 左右移动伸缩布局
-export function useMoveLayout() {
-  const left = ref(550)
-  let flag = false
+export function useMoveLayout(panel: Ref<HTMLElement | undefined>, stacked: Ref<boolean>) {
+  const width = ref<number>()
+  const height = ref<number>()
+  let grabOffset = 0
 
-  function move(event: MouseEvent) {
-    if (!flag) return
-    left.value = event.clientX - 15
+  function down(event: PointerEvent) {
+    if (event.button !== 0) return
+    const divider = event.currentTarget as HTMLElement
+    const { left, top } = divider.getBoundingClientRect()
+    grabOffset = stacked.value ? event.clientY - top : event.clientX - left
+    divider.setPointerCapture(event.pointerId)
   }
 
-  function down() {
-    document.body.classList.add('no-select')
-    flag = true
+  function move(event: PointerEvent) {
+    const divider = event.currentTarget as HTMLElement
+    if (!divider.hasPointerCapture(event.pointerId) || !panel.value) return
+    const { left, top } = panel.value.getBoundingClientRect()
+    if (stacked.value) height.value = event.clientY - top - grabOffset
+    else width.value = event.clientX - left - grabOffset
   }
 
-  function up() {
-    document.body.classList.remove('no-select')
-    flag = false
-  }
-
-  onMounted(() => {
-    window.addEventListener('mouseup', up)
-    window.addEventListener('mousemove', move)
-  })
-
-  onUnmounted(() => {
-    window.removeEventListener('mouseup', up)
-    window.removeEventListener('mousemove', move)
-  })
-  return { left, down, top }
+  return { width, height, down, move }
 }
 
 export function injectWritableModeAvatarEvent(

@@ -36,7 +36,6 @@ const editorStore = useEditorStore()
 
 <style lang="scss" scoped>
 .outer {
-  height: 100vh;
   overflow: auto;
   background: var(--bg-theme);
 

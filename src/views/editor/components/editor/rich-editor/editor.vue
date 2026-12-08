@@ -5,8 +5,6 @@ import { useResumeType } from '../../../hook'
 import RichToolbar from '../toolbar/richTool.vue'
 import './writable.scss'
 
-defineProps<{ left: number }>()
-
 const { resumeType } = useResumeType()
 const { DOMTree, ObserverContent, editorStore } = useToggleEditorMode(resumeType.value)
 </script>
@@ -16,7 +14,7 @@ const { DOMTree, ObserverContent, editorStore } = useToggleEditorMode(resumeType
     @toggle-editor-mode="editorStore.setWritableMode"
     @content-change="ObserverContent"
   />
-  <div :data-resume-scope="editorStore.appearanceScope">
+  <div class="writable-editor" :data-resume-scope="editorStore.appearanceScope">
     <div
       ref="DOMTree"
       @click="checkMouseSelect"
@@ -24,16 +22,18 @@ const { DOMTree, ObserverContent, editorStore } = useToggleEditorMode(resumeType
       class="writable-edit-mode"
       contenteditable
       spellcheck="false"
-      :style="{ height: 'calc(100vh - 40px)', width: `${left}px`, overflowY: 'scroll' }"
     ></div>
   </div>
 </template>
 
 <style lang="scss" scoped>
+.writable-editor {
+  height: calc(100% - 40px);
+}
 .writable-edit-mode {
-  padding: 20px;
-  padding-top: 0;
-  min-width: 600px;
+  height: 100%;
+  padding: 0 20px 20px;
+  overflow-y: auto;
   border-bottom-left-radius: 10px;
   border-bottom-right-radius: 10px;
   margin: 0 auto;

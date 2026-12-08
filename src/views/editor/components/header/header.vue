@@ -6,6 +6,8 @@ import useEditorStore from '@/store/modules/editor'
 import { computed, ref } from 'vue'
 import { errorMessage, successMessage } from '@/common/message'
 
+defineProps<{ stacked: boolean }>()
+
 const pdfDialog = ref(false)
 const pageWidth = ref(210)
 const pageHeight = ref(297)
@@ -35,7 +37,8 @@ const emit = defineEmits([
   'download-native',
   'download-md',
   'import-md',
-  'download-picture'
+  'download-picture',
+  'update:stacked'
 ])
 
 const { exportFile, importFile, fileName } = useFile(emit)
@@ -81,6 +84,15 @@ const draftStatus = computed(() => {
       @import-md="importFile"
       @export-picture="exportFile('picture')"
     />
+    <select
+      class="layout-select"
+      aria-label="编辑器布局"
+      :value="stacked ? 'stacked' : 'side-by-side'"
+      @change="emit('update:stacked', ($event.target as HTMLSelectElement).value === 'stacked')"
+    >
+      <option value="side-by-side">左右视图</option>
+      <option value="stacked">上下视图</option>
+    </select>
     <button
       v-if="editorStore.activeTemplateId"
       class="exporter btn"
@@ -211,12 +223,15 @@ const draftStatus = computed(() => {
 }
 #header {
   z-index: 9;
-  height: 60px;
+  min-height: 60px;
   margin-bottom: 10px;
   display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  padding: 0 15px;
+  gap: 4px;
+  padding: 4px 15px;
   text-align: center;
   color: var(--font-color);
   background: var(--background);
@@ -259,6 +274,35 @@ const draftStatus = computed(() => {
     font-size: 12px;
     font-weight: 400;
     white-space: nowrap;
+  }
+
+  .layout-select {
+    margin-right: 10px;
+    padding: 7px 8px;
+    border: 1px solid var(--el-border-color);
+    border-radius: 6px;
+    background: var(--background);
+    color: var(--font-color);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--theme);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .nav {
+      flex: 0 1 auto;
+      margin: 0;
+      flex-wrap: wrap;
+    }
+
+    .nav :deep(li) {
+      height: 36px;
+      line-height: 36px;
+    }
   }
 
   .exporter {
