@@ -152,4 +152,6 @@ lang="HTML"
 theme="dark"
 class="tb-pre"
 ><div style="width:2.5em" class="tb-code-line-number-bg"></div><div class="tb-code-content"><div class="tb-code-line">&lt;<span class="tb-hl-tag">i&nbsp;</span><span class="tb-hl-attr-name">class</span>="<span class="tb-hl-attr-value">iconfont icon-github</span>"&gt;&lt;/<span class="tb-hl-tag">i</span>&gt;</div></div><span class="tb-pre-lang">HTML</span></pre>
+<h2>强制换行</h2>
+<p>在 Markdown 中插入 <code>&lt;br&gt;</code>，或把光标放在要换行的位置，点击工具栏的「插入强制换行」。示例：<code>负责维护消息队列&lt;br&gt;Apache Kafka</code>。在内容模式中可按 <kbd>Shift</kbd> + <kbd>Enter</kbd>。</p>
 <h2>继续编写简历</h2><p>其余内容可使用标准 Markdown 语法。在模板库中保存排版，然后创建独立的简历版本。</p>`

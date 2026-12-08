@@ -30,6 +30,8 @@ export function resumeDOMStruct2Markdown({
     // 递归遍历子节点
     const classList = (node as HTMLElement).classList
     const tagName = <string>getTagName(<HTMLElement>node) // 获取标签名
+    if (tagName === 'br' && (!latest || node.previousSibling)) return '<br>'
+
     const isDeepList = // 判断是否是嵌套的列表
         ['ul', 'ol'].includes(<string>getTagName(<HTMLElement>node)) &&
         getTagName(<HTMLElement>parent) == 'li',

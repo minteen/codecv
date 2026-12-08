@@ -15,10 +15,24 @@ const { isDark } = useThemeConfig()
 const { resumeType } = useResumeType()
 const editorStore = useEditorStore()
 const session = editorStore.draftSession
+let editorView: EditorView | undefined
+
+function onEditorReady({ view }: { view: EditorView }) {
+  editorView = view
+}
+
+function insertLineBreak() {
+  if (!editorView) return
+  editorView.dispatch(editorView.state.replaceSelection('<br>'))
+  editorView.focus()
+}
 </script>
 
 <template>
-  <markdown-toolbar @toggle-editor-mode="editorStore.setWritableMode" />
+  <markdown-toolbar
+    @toggle-editor-mode="editorStore.setWritableMode"
+    @insert-line-break="insertLineBreak"
+  />
   <codemirror
     :model-value="editorStore.MDContent"
     :style="{
@@ -37,6 +51,7 @@ const session = editorStore.draftSession
         ? [markdownLanguage, EditorView.lineWrapping, oneDark]
         : [markdownLanguage, EditorView.lineWrapping]
     "
+    @ready="onEditorReady"
     @change="(nv: string) => editorStore.setMDContent(nv, resumeType, session)"
   />
 </template>

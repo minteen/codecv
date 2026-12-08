@@ -15,7 +15,7 @@ import {
 import { tableFlag } from './hook'
 import { useThemeConfig } from '@/common/global'
 
-const emit = defineEmits(['toggle-editor-mode'])
+const emit = defineEmits(['toggle-editor-mode', 'insert-line-break'])
 
 const { isDark } = useThemeConfig()
 </script>
@@ -23,9 +23,14 @@ const { isDark } = useThemeConfig()
 <template>
   <div :class="['editor-toolbar', 'markdown-mode', isDark ? 'dark-mode' : 'light-mode']">
     <button
-      @click="markdownModeToolbarCommandHandler(toolBarItem.command, emit)"
+      @click="
+        toolBarItem.command === 'insertLineBreak'
+          ? emit('insert-line-break')
+          : markdownModeToolbarCommandHandler(toolBarItem.command, emit)
+      "
       :key="idx"
       :data-command="toolBarItem.command"
+      :aria-label="toolBarItem.tip"
       v-for="(toolBarItem, idx) in markdownModeToolbarConfig"
     >
       <el-tooltip :content="toolBarItem.tip">

@@ -1,9 +1,29 @@
 import { markdownToHTML } from 'markdown-transform-html'
 
+function renderLineBreaks(container: HTMLElement) {
+  // Markdown escapes raw HTML. Convert the supported marker only in rendered text.
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      return node.nodeValue?.includes('<br>') && !node.parentElement?.closest('code, pre')
+        ? NodeFilter.FILTER_ACCEPT
+        : NodeFilter.FILTER_SKIP
+    }
+  })
+  const textNodes: Text[] = []
+  while (walker.nextNode()) textNodes.push(walker.currentNode as Text)
+
+  for (const node of textNodes) {
+    const parts = node.data.split('<br>')
+    node.data = parts.pop() ?? ''
+    for (const part of parts) node.before(part, document.createElement('br'))
+  }
+}
+
 // 简历模块拆分 将每个子模块内容进行整合
 function moduleCombine(DOMStr: string) {
   const fragment = document.createElement('div')
   fragment.innerHTML = DOMStr
+  renderLineBreaks(fragment)
   const hasMainLayout = fragment.querySelector('.main-layout')
   const searchStart = hasMainLayout || fragment
   const nodes = Array.from(searchStart.childNodes) as HTMLElement[]

@@ -128,6 +128,11 @@ export const markdownModeToolbarConfig = [
     tip: '插入表格'
   },
   {
+    icon: 'reply',
+    command: 'insertLineBreak',
+    tip: '插入强制换行'
+  },
+  {
     icon: 'write',
     command: 'toContentMode',
     tip: '切换至内容模式'
